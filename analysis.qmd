@@ -12,6 +12,46 @@ library(readxl)
 ```
 
 ```{r}
+#| cache: true
+basketball_tibble <- read_excel("data/nba_recruits.xlsx") |>
+  mutate(recruit_group = factor(
+    recruit_group,
+    levels = c("#1–10", "#11–25", "#26–50", "#51–100", "Outside top 100"),
+    ordered = TRUE
+  ))
+```
+
+```{r}
+summary(basketball_tibble |> select(
+  rank, nba_mean_ws48, top_mean_wa, total_seasons, drafted
+))
+```
+
+```{r}
+plot_data <- basketball_tibble |>
+  filter(!is.na(rank), !is.na(top_mean_wa))
+
+notable_players <- plot_data |>
+  slice_max(top_mean_wa, n = 4, with_ties = FALSE)
+
+ggplot(plot_data, aes(x = rank, y = top_mean_wa, color = tier)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  geom_text(
+    data = notable_players,
+    aes(label = name),
+    vjust = -0.6,
+    show.legend = FALSE
+  ) +
+  labs(
+    x = "Recruit rank",
+    y = "Peak Wins Added",
+    color = "Career tier"
+  ) +
+  theme_minimal()
+```
+
+```{r}
 births <- read_excel("data/us_births_1994_2014.xlsx")
 glimpse(births)
 ```
